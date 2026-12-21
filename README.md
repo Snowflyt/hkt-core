@@ -388,8 +388,10 @@ interface CapitalizeString extends TypeLambda<[s: string], string> {
 }
 
 /* Define type-level functions for filtering, mapping and joining */
-interface Filter<F extends TypeLambda1<never, boolean>>
-  extends TypeLambda<[xs: Param0<F>[]], Param0<F>[]> {
+interface Filter<F extends TypeLambda1<never, boolean>> extends TypeLambda<
+  [xs: Param0<F>[]],
+  Param0<F>[]
+> {
   return: _Filter<F, Arg0<this>>;
 }
 type _Filter<F, TS, Acc extends unknown[] = []> =
@@ -1209,8 +1211,10 @@ export namespace List {
         _Filter<F, Tail, [...Acc, Head]>
       : _Filter<F, Tail, Acc>
     : Acc;
-  export interface Filter$<F extends TypeLambda1<never, boolean>>
-    extends TypeLambda<[xs: Param0<F>[]], Param0<F>[]> {
+  export interface Filter$<F extends TypeLambda1<never, boolean>> extends TypeLambda<
+    [xs: Param0<F>[]],
+    Param0<F>[]
+  > {
     return: _Filter<F, Arg0<this>>;
   }
   export interface Filter$$ extends TypeLambdaG<["T"]> {
@@ -1243,8 +1247,10 @@ export namespace List {
   > = _Reduce<F, TS, Init>;
   type _Reduce<F, TS, Acc> =
     TS extends [infer Head, ...infer Tail] ? _Reduce<F, Tail, Call2W<F, Acc, Head>> : Acc;
-  export interface Reduce$<F extends TypeLambda2, Init extends Param0<F>>
-    extends TypeLambda<[xs: Param1<F>[]], Param0<F>> {
+  export interface Reduce$<F extends TypeLambda2, Init extends Param0<F>> extends TypeLambda<
+    [xs: Param1<F>[]],
+    Param0<F>
+  > {
     return: _Reduce<F, Arg0<this>, Init>;
   }
   export interface Reduce$$$ extends TypeLambdaG<["T", "U"]> {

@@ -989,41 +989,41 @@ export type PickTypeArgs<F> = Pick<F, `~${TypeParameterIdentifier}` & keyof F>;
 type _TypeArgs<F extends TypeLambdaG, Known> =
   F["~hkt"]["tparams"]["length"] extends 4 ?
     {
-      readonly [K in `~${F["~hkt"]["tparams"][number][0]}` as K extends (
-        `~${F["~hkt"]["tparams"][0][0]}`
-      ) ?
-        _TestTypeParametersVarianceAtIndex<
-          F,
-          [F["~hkt"]["tparams"][0]],
-          IndexOf<Known> | ("r" extends keyof Known ? "r" : never)
-        > extends { readonly [P in K]: "irrelevant" } ?
-          never
-        : K
-      : K extends `~${F["~hkt"]["tparams"][1][0]}` ?
-        _TestTypeParametersVarianceAtIndex<
-          F,
-          [F["~hkt"]["tparams"][1]],
-          IndexOf<Known> | ("r" extends keyof Known ? "r" : never)
-        > extends { readonly [P in K]: "irrelevant" } ?
-          never
-        : K
-      : K extends `~${F["~hkt"]["tparams"][2][0]}` ?
-        _TestTypeParametersVarianceAtIndex<
-          F,
-          [F["~hkt"]["tparams"][2]],
-          IndexOf<Known> | ("r" extends keyof Known ? "r" : never)
-        > extends { readonly [P in K]: "irrelevant" } ?
-          never
-        : K
-      : K extends `~${F["~hkt"]["tparams"][3][0]}` ?
-        _TestTypeParametersVarianceAtIndex<
-          F,
-          [F["~hkt"]["tparams"][3]],
-          IndexOf<Known> | ("r" extends keyof Known ? "r" : never)
-        > extends { readonly [P in K]: "irrelevant" } ?
-          never
-        : K
-      : never]: K extends `~${F["~hkt"]["tparams"][0][0]}` ?
+      readonly [
+        K in `~${F["~hkt"]["tparams"][number][0]}` as K extends `~${F["~hkt"]["tparams"][0][0]}` ?
+          _TestTypeParametersVarianceAtIndex<
+            F,
+            [F["~hkt"]["tparams"][0]],
+            IndexOf<Known> | ("r" extends keyof Known ? "r" : never)
+          > extends { readonly [P in K]: "irrelevant" } ?
+            never
+          : K
+        : K extends `~${F["~hkt"]["tparams"][1][0]}` ?
+          _TestTypeParametersVarianceAtIndex<
+            F,
+            [F["~hkt"]["tparams"][1]],
+            IndexOf<Known> | ("r" extends keyof Known ? "r" : never)
+          > extends { readonly [P in K]: "irrelevant" } ?
+            never
+          : K
+        : K extends `~${F["~hkt"]["tparams"][2][0]}` ?
+          _TestTypeParametersVarianceAtIndex<
+            F,
+            [F["~hkt"]["tparams"][2]],
+            IndexOf<Known> | ("r" extends keyof Known ? "r" : never)
+          > extends { readonly [P in K]: "irrelevant" } ?
+            never
+          : K
+        : K extends `~${F["~hkt"]["tparams"][3][0]}` ?
+          _TestTypeParametersVarianceAtIndex<
+            F,
+            [F["~hkt"]["tparams"][3]],
+            IndexOf<Known> | ("r" extends keyof Known ? "r" : never)
+          > extends { readonly [P in K]: "irrelevant" } ?
+            never
+          : K
+        : never
+      ]: K extends `~${F["~hkt"]["tparams"][0][0]}` ?
         _BuildKnownSignature<ParametersW<F["signature"]>["length"], Known> extends (
           (_FlipParameterVariance<F, Known> & {
             readonly [K in `~${F["~hkt"]["tparams"][0][0]}`]: infer T;
@@ -1083,33 +1083,33 @@ type _TypeArgs<F extends TypeLambdaG, Known> =
     }
   : F["~hkt"]["tparams"]["length"] extends 3 ?
     {
-      readonly [K in `~${F["~hkt"]["tparams"][number][0]}` as K extends (
-        `~${F["~hkt"]["tparams"][0][0]}`
-      ) ?
-        _TestTypeParametersVarianceAtIndex<
-          F,
-          [F["~hkt"]["tparams"][0]],
-          IndexOf<Known> | ("r" extends keyof Known ? "r" : never)
-        > extends { readonly [P in K]: "irrelevant" } ?
-          never
-        : K
-      : K extends `~${F["~hkt"]["tparams"][1][0]}` ?
-        _TestTypeParametersVarianceAtIndex<
-          F,
-          [F["~hkt"]["tparams"][1]],
-          IndexOf<Known> | ("r" extends keyof Known ? "r" : never)
-        > extends { readonly [P in K]: "irrelevant" } ?
-          never
-        : K
-      : K extends `~${F["~hkt"]["tparams"][2][0]}` ?
-        _TestTypeParametersVarianceAtIndex<
-          F,
-          [F["~hkt"]["tparams"][2]],
-          IndexOf<Known> | ("r" extends keyof Known ? "r" : never)
-        > extends { readonly [P in K]: "irrelevant" } ?
-          never
-        : K
-      : never]: K extends `~${F["~hkt"]["tparams"][0][0]}` ?
+      readonly [
+        K in `~${F["~hkt"]["tparams"][number][0]}` as K extends `~${F["~hkt"]["tparams"][0][0]}` ?
+          _TestTypeParametersVarianceAtIndex<
+            F,
+            [F["~hkt"]["tparams"][0]],
+            IndexOf<Known> | ("r" extends keyof Known ? "r" : never)
+          > extends { readonly [P in K]: "irrelevant" } ?
+            never
+          : K
+        : K extends `~${F["~hkt"]["tparams"][1][0]}` ?
+          _TestTypeParametersVarianceAtIndex<
+            F,
+            [F["~hkt"]["tparams"][1]],
+            IndexOf<Known> | ("r" extends keyof Known ? "r" : never)
+          > extends { readonly [P in K]: "irrelevant" } ?
+            never
+          : K
+        : K extends `~${F["~hkt"]["tparams"][2][0]}` ?
+          _TestTypeParametersVarianceAtIndex<
+            F,
+            [F["~hkt"]["tparams"][2]],
+            IndexOf<Known> | ("r" extends keyof Known ? "r" : never)
+          > extends { readonly [P in K]: "irrelevant" } ?
+            never
+          : K
+        : never
+      ]: K extends `~${F["~hkt"]["tparams"][0][0]}` ?
         _BuildKnownSignature<ParametersW<F["signature"]>["length"], Known> extends (
           (_FlipParameterVariance<F, Known> & {
             readonly [K in `~${F["~hkt"]["tparams"][0][0]}`]: infer T;
@@ -1149,25 +1149,25 @@ type _TypeArgs<F extends TypeLambdaG, Known> =
     }
   : F["~hkt"]["tparams"]["length"] extends 2 ?
     {
-      readonly [K in `~${F["~hkt"]["tparams"][number][0]}` as K extends (
-        `~${F["~hkt"]["tparams"][0][0]}`
-      ) ?
-        _TestTypeParametersVarianceAtIndex<
-          F,
-          [F["~hkt"]["tparams"][0]],
-          IndexOf<Known> | ("r" extends keyof Known ? "r" : never)
-        > extends { readonly [P in K]: "irrelevant" } ?
-          never
-        : K
-      : K extends `~${F["~hkt"]["tparams"][1][0]}` ?
-        _TestTypeParametersVarianceAtIndex<
-          F,
-          [F["~hkt"]["tparams"][1]],
-          IndexOf<Known> | ("r" extends keyof Known ? "r" : never)
-        > extends { readonly [P in K]: "irrelevant" } ?
-          never
-        : K
-      : never]: K extends `~${F["~hkt"]["tparams"][0][0]}` ?
+      readonly [
+        K in `~${F["~hkt"]["tparams"][number][0]}` as K extends `~${F["~hkt"]["tparams"][0][0]}` ?
+          _TestTypeParametersVarianceAtIndex<
+            F,
+            [F["~hkt"]["tparams"][0]],
+            IndexOf<Known> | ("r" extends keyof Known ? "r" : never)
+          > extends { readonly [P in K]: "irrelevant" } ?
+            never
+          : K
+        : K extends `~${F["~hkt"]["tparams"][1][0]}` ?
+          _TestTypeParametersVarianceAtIndex<
+            F,
+            [F["~hkt"]["tparams"][1]],
+            IndexOf<Known> | ("r" extends keyof Known ? "r" : never)
+          > extends { readonly [P in K]: "irrelevant" } ?
+            never
+          : K
+        : never
+      ]: K extends `~${F["~hkt"]["tparams"][0][0]}` ?
         _BuildKnownSignature<ParametersW<F["signature"]>["length"], Known> extends (
           (_FlipParameterVariance<F, Known> & {
             readonly [K in `~${F["~hkt"]["tparams"][0][0]}`]: infer T;
