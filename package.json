@@ -39,6 +39,7 @@
     "test": "tsc --noEmit && typroof"
   },
   "devDependencies": {
+    "@commitlint/types": "^20.5.0",
     "@typescript-eslint/parser": "^8.56.1",
     "commitlint": "^20.4.3",
     "cpy-cli": "^7.0.0",

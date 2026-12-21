@@ -1,5 +1,7 @@
 // @ts-check
 
+import { RuleConfigSeverity } from "@commitlint/types";
+
 /**
  * @typedef {object} Parsed
  * @property {?string} emoji The emoji at the beginning of the commit message.
@@ -9,7 +11,7 @@
  */
 
 const emojiEnum = /** @type {const} */ ([
-  2,
+  RuleConfigSeverity.Error,
   "always",
   {
     "🎉": ["init", "Project initialization"],
@@ -78,20 +80,20 @@ const config = {
     },
   ],
   rules: {
-    "header-match-git-commit-message-with-emoji-pattern": [2, "always"],
-    "body-leading-blank": [2, "always"],
-    "footer-leading-blank": [2, "always"],
-    "header-max-length": [2, "always", 72],
-    "scope-case": [2, "always", ["lower-case", "upper-case"]],
-    "subject-case": [2, "always", "sentence-case"],
-    "subject-empty": [2, "never"],
-    "subject-exclamation-mark": [2, "never"],
-    "subject-full-stop": [2, "never", "."],
+    "header-match-git-commit-message-with-emoji-pattern": [RuleConfigSeverity.Error, "always"],
+    "body-leading-blank": [RuleConfigSeverity.Error, "always"],
+    "footer-leading-blank": [RuleConfigSeverity.Error, "always"],
+    "header-max-length": [RuleConfigSeverity.Error, "always", 72],
+    "scope-case": [RuleConfigSeverity.Error, "always", ["lower-case", "upper-case"]],
+    "subject-case": [RuleConfigSeverity.Error, "always", "sentence-case"],
+    "subject-empty": [RuleConfigSeverity.Error, "never"],
+    "subject-exclamation-mark": [RuleConfigSeverity.Error, "never"],
+    "subject-full-stop": [RuleConfigSeverity.Error, "never", "."],
     "emoji-enum": emojiEnum,
-    "type-case": [2, "always", "lower-case"],
-    "type-empty": [2, "never"],
+    "type-case": [RuleConfigSeverity.Error, "always", "lower-case"],
+    "type-empty": [RuleConfigSeverity.Error, "never"],
     "type-enum": [
-      2,
+      RuleConfigSeverity.Error,
       "always",
       [
         "init",
