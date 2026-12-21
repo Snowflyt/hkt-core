@@ -29,9 +29,7 @@
     "typroof-plugin"
   ],
   "scripts": {
-    "prebuild": "npm run clean",
-    "build": "tsc --noEmit && cpy \"src/**/*\" dist && rimraf --glob \"dist/**/*.test.ts\" && renamer --find .ts --replace .d.ts \"dist/**\" && replace-in-file \"/^\\s*\\/\\/ eslint-disable-next-line .+$/mg\" \"\" \"dist/**/*.d.ts\" --isRegex && replace-in-file \"/^\\s*\\/\\*\\s+eslint-disable\\s+(\\S+\\s+)?\\*\\/$/mg\" \"\" \"dist/**/*.d.ts\" --isRegex && prettier --log-level=silent --write \"dist/**/*\" --ignore-path !dist/ && cpy package.json dist && json -I -f dist/package.json -e \"delete this.private; delete this.workspaces; delete this.scripts; delete this.devDependencies\" && cpy LICENSE dist && cpy README.md dist",
-    "clean": "rimraf dist",
+    "build": "tsc --noEmit && node -e \"import fs from 'node:fs'; import path from 'node:path'; fs.rmSync('dist', { recursive: true, force: true }); for (const file of fs.globSync('src/**/*.ts', { exclude: ['**/*.test.ts'] })) { const dest = path.join('dist', path.relative('src', file).slice(0, -3) + '.d.ts'); fs.mkdirSync(path.dirname(dest), { recursive: true }); fs.writeFileSync(dest, fs.readFileSync(file, 'utf8').replace(/^\\s*\\/\\/ eslint-disable-next-line .+$/gm, '').replace(/^\\s*\\/\\*\\s+eslint-disable\\s+(\\S+\\s+)?\\*\\/$/gm, '')); }\" && prettier --log-level=silent --write \"dist/**/*\" --ignore-path !dist/ && node -e \"import fs from 'node:fs'; const manifest = JSON.parse(fs.readFileSync('package.json', 'utf8')); delete manifest.private; delete manifest.workspaces; delete manifest.scripts; delete manifest.devDependencies; fs.writeFileSync('dist/package.json', JSON.stringify(manifest, null, 2) + '\\n'); for (const name of ['LICENSE', 'README.md']) fs.cpSync(name, 'dist/' + name);\"",
     "format": "prettier --no-error-on-unmatched-pattern --write \"**/*.{js,ts,json,md}\" \"*.{cjs,mjs,cts,mts}\"",
     "lint": "eslint \"**/*.{js,ts}\" \"*.{cjs,mjs,cts,mts}\" --no-error-on-unmatched-pattern --report-unused-disable-directives-severity error --max-warnings 0",
     "lint:fix": "eslint --fix \"**/*.{js,ts}\" \"*.{cjs,mjs,cts,mts}\" --no-error-on-unmatched-pattern --report-unused-disable-directives-severity error --max-warnings 0",
@@ -43,7 +41,6 @@
     "@eslint/js": "^10.0.1",
     "@typescript-eslint/parser": "^8.76.0",
     "commitlint": "^21.3.0",
-    "cpy-cli": "^7.0.0",
     "effect": "^4.2.1",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
@@ -53,12 +50,8 @@
     "eslint-plugin-prettier": "^5.5.7",
     "eslint-plugin-sonarjs": "^4.2.3",
     "eslint-plugin-sort-destructure-keys": "^3.0.0",
-    "json": "^11.0.0",
     "prettier": "^3.10.3",
     "prettier-plugin-packagejson": "^3.1.0",
-    "renamer": "^5.0.3",
-    "replace-in-file": "^9.0.0",
-    "rimraf": "^6.1.6",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.76.0",
     "typroof": "^0.7.0"
