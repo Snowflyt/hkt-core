@@ -7,7 +7,6 @@ import { jsdoc } from "eslint-plugin-jsdoc";
 import prettierRecommended from "eslint-plugin-prettier/recommended";
 import sonarjs from "eslint-plugin-sonarjs";
 import sortDestructureKeys from "eslint-plugin-sort-destructure-keys";
-import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default defineConfig(
@@ -35,7 +34,6 @@ export default defineConfig(
         },
         tsconfigRootDir: import.meta.dirname,
       },
-      globals: { ...globals.browser },
     },
     rules: {
       "@typescript-eslint/restrict-plus-operands": [
@@ -69,7 +67,6 @@ export default defineConfig(
       "@typescript-eslint/no-unsafe-return": "off",
       "@typescript-eslint/no-unused-vars": "off", // Already covered by `tsconfig.json`
       "@typescript-eslint/prefer-nullish-coalescing": "off",
-      "@typescript-eslint/prefer-optional-chain": "off", // This library targets ES2015, so optional chaining is not available
       "@typescript-eslint/unified-signatures": "off",
       "import-x/consistent-type-specifier-style": ["error", "prefer-top-level"],
       "import-x/no-named-as-default-member": "off",
