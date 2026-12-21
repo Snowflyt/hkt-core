@@ -1,6 +1,6 @@
 import type * as ts from "typescript";
 import type { Plugin } from "typroof/plugin";
-import { bold } from "typroof/utils/colors";
+import { bold } from "typroof/plugin";
 
 /**
  * The hkt-core plugin for Typroof.
