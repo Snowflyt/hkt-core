@@ -146,6 +146,20 @@ type HeadPart<TS, Result = TS> =
  */
 type GetPart<TS, Index, Counter extends void[] = []> =
   Counter["length"] extends Index ? HeadPart<TS> : GetPart<Tail<TS>, Index, [...Counter, void]>;
+/**
+ * Reverse a tuple type (labels are dropped).
+ * @private
+ *
+ * @example
+ * ```typescript
+ * type _1 = Reverse<[1, 2, 3]>; // => [3, 2, 1]
+ * type _2 = Reverse<[1]>; // => [1]
+ * type _3 = Reverse<[]>; // => []
+ * type _4 = Reverse<[a: 1, b: 2, c: 3]>; // => [3, 2, 1]
+ * ```
+ */
+type Reverse<TS extends unknown[], Result extends unknown[] = []> =
+  TS extends [infer Head, ...infer Rest] ? Reverse<Rest, [Head, ...Result]> : Result;
 
 /**
  * A wider version of {@linkcode Parameters} that does not require the type to be a function.
@@ -2222,22 +2236,26 @@ type _OmitProvidedArgsInParams<
         [...Result, ...GetPart<Params, 0>]
       >
   : Result;
+// HACK: Accumulate in reverse instead of writing `[...Result, X]`. TypeScript 5.6 to 7.0 crashes
+// when it relates a tuple to `[...Result, X]` and the tuple has more than twice as many elements
+// (microsoft/TypeScript#62974, fixed in 7.1 by microsoft/typescript-go#4735), which can happen
+// while it computes the variance of `PartialNormal`.
 type _RebuildFullArgsFromPartial<
   PartialArgs extends unknown[],
   ProvidedArgs,
   Counter extends void[] = [],
-  Result extends unknown[] = [],
+  ReversedResult extends unknown[] = [],
 > =
   Counter["length"] extends IndexOf<ProvidedArgs> ?
     _RebuildFullArgsFromPartial<
       PartialArgs,
       ProvidedArgs,
-      [...Counter, void],
-      [...Result, ProvidedArgs[Counter["length"]]]
+      [void, ...Counter],
+      [ProvidedArgs[Counter["length"]], ...ReversedResult]
     >
   : PartialArgs extends [infer PHead, ...infer PTail] ?
-    _RebuildFullArgsFromPartial<PTail, ProvidedArgs, [...Counter, void], [...Result, PHead]>
-  : Result;
+    _RebuildFullArgsFromPartial<PTail, ProvidedArgs, [void, ...Counter], [PHead, ...ReversedResult]>
+  : Reverse<ReversedResult>;
 export interface PartialNormal<
   F extends TypeLambda<never, unknown>,
   ProvidedArgs,

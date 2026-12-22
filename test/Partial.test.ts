@@ -124,4 +124,22 @@ describe("PartialApply", () => {
     expect<ConcatFooBarBaz>().to(beOfSig<() => string>);
     expect<Apply<ConcatFooBarBaz, []>>().to(equal<"foobarbaz">);
   });
+
+  // TypeScript 5.6 to 7.0 has a bug that crashes the compiler when it compares certain tuple types
+  // (microsoft/TypeScript#62974, fixed in 7.1 by microsoft/typescript-go#4735). Comparing two
+  // results of `PartialApply` used to trigger it. When this test regresses, the whole run aborts
+  // with "Cannot read properties of undefined (reading 'flags')" instead of reporting a failed
+  // test. See `_RebuildFullArgsFromPartial` for the workaround.
+  it("should compare partially applied type-level functions without crashing TypeScript", () => {
+    interface Concat extends TypeLambda<[s1: string, s2: string], string> {
+      return: `${Arg0<this>}${Arg1<this>}`;
+    }
+
+    // Keep the two `{ 1: "world!" }` written out. Each one creates a new type, so TypeScript has to
+    // look inside both sides to compare them, which is where it crashed. With a shared alias, both
+    // sides would be the same type and TypeScript would skip the comparison.
+    expect<PartialApply<Concat, { 1: "world!" }>>().to(
+      equal<PartialApply<Concat, { 1: "world!" }>>,
+    );
+  });
 });
