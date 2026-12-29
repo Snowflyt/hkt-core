@@ -1404,6 +1404,32 @@ While these limitations are not expected to be fixed in the near future, you’r
 
 If you believe you’ve encountered a bug — where the equivalent runtime code works in TypeScript but hkt-core behaves unexpectedly — please [open an issue on the GitHub repository](https://www.github.com/Snowflyt/hkt-core/issues) with a minimal reproduction case. Some known issues are already listed there, so please check whether your issue has already been reported before submitting a new one.
 
+### My recursive type-level function is reported as circular!
+
+TypeScript resolves the type arguments after `extends` eagerly, so a signature computed from type parameters can end up referring to itself in a recursive type:
+
+```typescript
+interface Seq<L extends TypeLambda1, R extends TypeLambda1> extends TypeLambda<
+  [input: Param0<L>],
+  [RetType<L>, RetType<R>]
+> {}
+
+interface Digit extends TypeLambda<[input: string], number> {}
+interface Flatten<F extends TypeLambda1> extends TypeLambda<[input: Param0<F>], number[]> {}
+
+type Digits = Flatten<Seq<Digit, Digits>>;
+//                    ~~~~~~~~~~~~~~~~~~
+// Instantiations of the following types appear infinitely circular: 'TypeLambda', 'Param0', 'Parameters', 'RetType'.
+```
+
+Declare `signature` in the body of `Seq` instead, where it is only resolved when needed:
+
+```typescript
+interface Seq<L extends TypeLambda1, R extends TypeLambda1> extends TypeLambda {
+  signature: (input: Param0<L>) => [RetType<L>, RetType<R>];
+}
+```
+
 ### What’s the magic behind generic type-level functions?
 
 Here’s a minimal example of a generic type-level function:
