@@ -1634,6 +1634,10 @@ export type Kind4<F, T, U, V, W> =
 /********************
  * Common utilities *
  ********************/
+// Signatures computed from other `TypeLambda`s are declared in the body instead of being passed to
+// `extends TypeLambda<...>`, because TypeScript resolves base types eagerly, which is circular for
+// recursive `TypeLambda`s.
+
 /**
  * [Fn] A {@linkcode TypeLambda} that always returns the same value.
  *
@@ -1714,10 +1718,8 @@ export interface Ask<T> extends TypeLambda<[value: T], T> {
  */
 export type Tupled<F extends TypeLambda<never, unknown>> =
   F extends TypeLambdaG ? TupledGeneric<F> : TupledNormal<F>;
-export interface TupledNormal<F extends TypeLambda<never, unknown>> extends TypeLambda<
-  [args: Params<F>],
-  RetType<F>
-> {
+export interface TupledNormal<F extends TypeLambda<never, unknown>> extends TypeLambda {
+  readonly signature: (args: Params<F>) => RetType<F>;
   readonly return: ApplyW<F, Arg0<this>>;
 }
 export interface TupledGeneric<
@@ -1750,10 +1752,8 @@ export interface TupledGeneric<
  */
 export type Untupled<F extends TypeLambda1<any, unknown>> =
   F extends TypeLambdaG ? UntupledGeneric<F> : UntupledNormal<F>;
-export interface UntupledNormal<F extends TypeLambda1<any, unknown>> extends TypeLambda<
-  [...args: Param0<F>],
-  RetType<F>
-> {
+export interface UntupledNormal<F extends TypeLambda1<any, unknown>> extends TypeLambda {
+  readonly signature: (...args: Param0<F>) => RetType<F>;
   readonly return: Call1W<F, Args<this>>;
 }
 export interface UntupledGeneric<
@@ -1817,9 +1817,9 @@ export type Flip<
 /* Flip `TypeLambda2` */
 type Flip2<F extends TypeLambda2<never, never, unknown>> =
   F extends TypeLambdaG ? Flip2Generic<F> : Flip2Normal<F>;
-export interface Flip2Normal<F extends TypeLambda2<never, never, unknown>>
+export interface Flip2Normal<F extends TypeLambda2<never, never, unknown>> extends TypeLambda {
   // Use `GetPart` to preserve tuple labels
-  extends TypeLambda<[...GetPart<Params<F>, 1>, ...HeadPart<Params<F>>], RetType<F>> {
+  readonly signature: (...args: [...GetPart<Params<F>, 1>, ...HeadPart<Params<F>>]) => RetType<F>;
   readonly return: Call2W<F, RawArg1<this>, RawArg0<this>>;
 }
 export interface Flip2Generic<
@@ -1835,15 +1835,18 @@ export interface Flip2Generic<
 /* Flip `TypeLambda1<never, TypeLambda1>` */
 type Flip1<F extends TypeLambda1<never, TypeLambda1<never, unknown>>> =
   F extends TypeLambdaG ? Flip1Generic<F> : Flip1Normal<F>;
-export interface Flip1Normal<F extends TypeLambda1<never, TypeLambda1<never, unknown>>>
+export interface Flip1Normal<
+  F extends TypeLambda1<never, TypeLambda1<never, unknown>>,
+> extends TypeLambda {
   // Use `GetPart` to preserve tuple labels
-  extends TypeLambda<Params<RetType<F>>, TypeLambda<Params<F>, RetType<RetType<F>>>> {
+  readonly signature: (...args: Params<RetType<F>>) => TypeLambda<Params<F>, RetType<RetType<F>>>;
   readonly return: _Flip1Normal<F, RawArg0<this>>;
 }
 interface _Flip1Normal<
   F extends TypeLambda1<never, TypeLambda1<never, unknown>>,
   A1,
-> extends TypeLambda<Params<F>, RetType<RetType<F>>> {
+> extends TypeLambda {
+  readonly signature: (...args: Params<F>) => RetType<RetType<F>>;
   readonly return: Call1W<Call1W<F, RawArg0<this>>, A1>;
 }
 export interface Flip1Generic<
@@ -1858,15 +1861,18 @@ export interface Flip1Generic<
 interface _Flip1Generic<
   F extends TypeLambdaG & TypeLambda1<never, TypeLambda1<never, unknown>>,
   A1,
-> extends TypeLambda<
+> extends TypeLambda {
   // `any` in `TypeLambda1<In<A1>, any>` here is intentional to avoid variance issues
-  // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-arguments
-  Params<_FlipIntermediateParameterVarianceForCurried2<F>, { r: TypeLambda1<In<A1>, any> }>,
-  RetTypeW<
+  readonly signature: (
+    ...args: Params<
+      _FlipIntermediateParameterVarianceForCurried2<F>,
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-arguments
+      { r: TypeLambda1<In<A1>, any> }
+    >
+  ) => RetTypeW<
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-arguments
     RetType<_FlipIntermediateParameterVarianceForCurried2<F>, { r: TypeLambda1<In<A1>, any> }>
-  >
-> {
+  >;
   readonly return: Call1W<Call1W<F, RawArg0<this>>, A1>;
 }
 interface _FlipIntermediateParameterVarianceForCurried2<
@@ -1953,23 +1959,26 @@ export type Curry<
     | TypeLambda3<never, never, never, unknown>
     | TypeLambda4<never, never, never, never, unknown>,
 > =
-  F extends TypeLambda1<never, unknown> ? F
-  : F extends TypeLambda2<never, never, unknown> ? Curry2<F>
-  : F extends TypeLambda3<never, never, never, unknown> ? Curry3<F>
-  : F extends TypeLambda4<never, never, never, never, unknown> ? Curry4<F>
+  // HACK: Only the number of parameters matters here, so the return types are left as the default
+  // `any` instead of `unknown`. TypeScript resolves the return type of `F` to compare it with
+  // `unknown`, which is circular if `F` is recursive, but not to compare it with `any`.
+  F extends TypeLambda1<never> ? F
+  : F extends TypeLambda2<never, never> ? Curry2<F>
+  : F extends TypeLambda3<never, never, never> ? Curry3<F>
+  : F extends TypeLambda4<never, never, never, never> ? Curry4<F>
   : never;
 /* Curry `TypeLambda2` */
 type Curry2<F extends TypeLambda2<never, never, unknown>> =
   F extends TypeLambdaG ? Curry2Generic<F> : Curry2Normal<F>;
-export interface Curry2Normal<F extends TypeLambda2<never, never, unknown>>
+export interface Curry2Normal<F extends TypeLambda2<never, never, unknown>> extends TypeLambda {
   // Use `GetPart` to preserve tuple labels
-  extends TypeLambda<[...HeadPart<Params<F>>], TypeLambda<[...GetPart<Params<F>, 1>], RetType<F>>> {
+  readonly signature: (
+    ...args: [...HeadPart<Params<F>>]
+  ) => TypeLambda<[...GetPart<Params<F>, 1>], RetType<F>>;
   readonly return: _Curry2Normal<F, RawArg0<this>>;
 }
-interface _Curry2Normal<F extends TypeLambda2<never, never, unknown>, A0> extends TypeLambda<
-  [...GetPart<Params<F>, 1>],
-  RetType<F>
-> {
+interface _Curry2Normal<F extends TypeLambda2<never, never, unknown>, A0> extends TypeLambda {
+  readonly signature: (...args: [...GetPart<Params<F>, 1>]) => RetType<F>;
   readonly return: Call2W<F, A0, RawArg0<this>>;
 }
 export interface Curry2Generic<
@@ -1984,33 +1993,41 @@ export interface Curry2Generic<
   : never;
   readonly return: _Curry2Generic<F, RawArg0<this>>;
 }
-interface _Curry2Generic<F extends TypeLambdaG & TypeLambda2<never, never, unknown>, A0>
+interface _Curry2Generic<
+  F extends TypeLambdaG & TypeLambda2<never, never, unknown>,
+  A0,
+> extends TypeLambda {
   // Use `GetPart` to preserve tuple labels
-  extends TypeLambda<[...GetPart<Params<F, [A0]>, 1>], RetType<F, [A0]>> {
+  readonly signature: (...args: [...GetPart<Params<F, [A0]>, 1>]) => RetType<F, [A0]>;
   readonly return: Call2W<F, A0, RawArg0<this>>;
 }
 /* Curry `TypeLambda3` */
 type Curry3<F extends TypeLambda3<never, never, never, unknown>> =
   F extends TypeLambdaG ? Curry3Generic<F> : Curry3Normal<F>;
-export interface Curry3Normal<F extends TypeLambda3<never, never, never, unknown>>
+export interface Curry3Normal<
+  F extends TypeLambda3<never, never, never, unknown>,
+> extends TypeLambda {
   // Use `HeadPart` to preserve tuple labels
-  extends TypeLambda<
-    [...HeadPart<Params<F>>],
-    TypeLambda<[...GetPart<Params<F>, 1>], TypeLambda<[...GetPart<Params<F>, 2>], RetType<F>>>
-  > {
+  readonly signature: (
+    ...args: [...HeadPart<Params<F>>]
+  ) => TypeLambda<[...GetPart<Params<F>, 1>], TypeLambda<[...GetPart<Params<F>, 2>], RetType<F>>>;
   readonly return: _Curry3Normal<F, RawArg0<this>>;
 }
-interface _Curry3Normal<F extends TypeLambda3<never, never, never, unknown>, A0> extends TypeLambda<
-  [...GetPart<Params<F>, 1>],
-  TypeLambda<[...GetPart<Params<F>, 2>], RetType<F>>
-> {
+interface _Curry3Normal<
+  F extends TypeLambda3<never, never, never, unknown>,
+  A0,
+> extends TypeLambda {
+  readonly signature: (
+    ...args: [...GetPart<Params<F>, 1>]
+  ) => TypeLambda<[...GetPart<Params<F>, 2>], RetType<F>>;
   readonly return: __Curry3Normal<F, A0, RawArg0<this>>;
 }
 interface __Curry3Normal<
   F extends TypeLambda3<never, never, never, unknown>,
   A0,
   A1,
-> extends TypeLambda<[...GetPart<Params<F>, 2>], RetType<F>> {
+> extends TypeLambda {
+  readonly signature: (...args: [...GetPart<Params<F>, 2>]) => RetType<F>;
   readonly return: Call3W<F, A0, A1, RawArg0<this>>;
 }
 export interface Curry3Generic<
@@ -2028,50 +2045,57 @@ export interface Curry3Generic<
   : never;
   readonly return: _Curry3Generic<F, RawArg0<this>>;
 }
-interface _Curry3Generic<F extends TypeLambdaG & TypeLambda3<never, never, never, unknown>, A0>
+interface _Curry3Generic<
+  F extends TypeLambdaG & TypeLambda3<never, never, never, unknown>,
+  A0,
+> extends TypeLambda {
   // Use `GetPart` to preserve tuple labels
-  extends TypeLambda<
-    [...GetPart<Params<F, [A0]>, 1>],
-    TypeLambda<[...GetPart<Params<F, [A0]>, 2>], RetType<F, [A0]>>
-  > {
+  readonly signature: (
+    ...args: [...GetPart<Params<F, [A0]>, 1>]
+  ) => TypeLambda<[...GetPart<Params<F, [A0]>, 2>], RetType<F, [A0]>>;
   readonly return: __Curry3Generic<F, A0, RawArg0<this>>;
 }
-interface __Curry3Generic<F extends TypeLambdaG & TypeLambda3<never, never, never, unknown>, A0, A1>
+interface __Curry3Generic<
+  F extends TypeLambdaG & TypeLambda3<never, never, never, unknown>,
+  A0,
+  A1,
+> extends TypeLambda {
   // Use `GetPart` to preserve tuple labels
-  extends TypeLambda<[...GetPart<Params<F, [A0, A1]>, 2>], RetType<F, [A0, A1]>> {
+  readonly signature: (...args: [...GetPart<Params<F, [A0, A1]>, 2>]) => RetType<F, [A0, A1]>;
   readonly return: Call3W<F, A0, A1, RawArg0<this>>;
 }
 /* Curry `TypeLambda4` */
 type Curry4<F extends TypeLambda4<never, never, never, never, unknown>> =
   F extends TypeLambdaG ? Curry4Generic<F> : Curry4Normal<F>;
-export interface Curry4Normal<F extends TypeLambda4<never, never, never, never, unknown>>
+export interface Curry4Normal<
+  F extends TypeLambda4<never, never, never, never, unknown>,
+> extends TypeLambda {
   // Use `HeadPart` to preserve tuple labels
-  extends TypeLambda<
-    [...HeadPart<Params<F>>],
-    TypeLambda<
-      [...GetPart<Params<F>, 1>],
-      TypeLambda<[...GetPart<Params<F>, 2>], TypeLambda<[...GetPart<Params<F>, 3>], RetType<F>>>
-    >
-  > {
+  readonly signature: (
+    ...args: [...HeadPart<Params<F>>]
+  ) => TypeLambda<
+    [...GetPart<Params<F>, 1>],
+    TypeLambda<[...GetPart<Params<F>, 2>], TypeLambda<[...GetPart<Params<F>, 3>], RetType<F>>>
+  >;
   readonly return: _Curry4Normal<F, RawArg0<this>>;
 }
 interface _Curry4Normal<
   F extends TypeLambda4<never, never, never, never, unknown>,
   A0,
-> extends TypeLambda<
-  [...GetPart<Params<F>, 1>],
-  TypeLambda<[...GetPart<Params<F>, 2>], TypeLambda<[...GetPart<Params<F>, 3>], RetType<F>>>
-> {
+> extends TypeLambda {
+  readonly signature: (
+    ...args: [...GetPart<Params<F>, 1>]
+  ) => TypeLambda<[...GetPart<Params<F>, 2>], TypeLambda<[...GetPart<Params<F>, 3>], RetType<F>>>;
   readonly return: __Curry4Normal<F, A0, RawArg0<this>>;
 }
 interface __Curry4Normal<
   F extends TypeLambda4<never, never, never, never, unknown>,
   A0,
   A1,
-> extends TypeLambda<
-  [...GetPart<Params<F>, 2>],
-  TypeLambda<[...GetPart<Params<F>, 3>], RetType<F>>
-> {
+> extends TypeLambda {
+  readonly signature: (
+    ...args: [...GetPart<Params<F>, 2>]
+  ) => TypeLambda<[...GetPart<Params<F>, 3>], RetType<F>>;
   readonly return: ___Curry4Normal<F, A0, A1, RawArg0<this>>;
 }
 interface ___Curry4Normal<
@@ -2079,7 +2103,8 @@ interface ___Curry4Normal<
   A0,
   A1,
   A2,
-> extends TypeLambda<[...GetPart<Params<F>, 3>], RetType<F>> {
+> extends TypeLambda {
+  readonly signature: (...args: [...GetPart<Params<F>, 3>]) => RetType<F>;
   readonly return: Call4W<F, A0, A1, A2, RawArg0<this>>;
 }
 export interface Curry4Generic<
@@ -2103,27 +2128,25 @@ export interface Curry4Generic<
 interface _Curry4Generic<
   F extends TypeLambdaG & TypeLambda4<never, never, never, never, unknown>,
   A0,
->
+> extends TypeLambda {
   // Use `GetPart` to preserve tuple labels
-  extends TypeLambda<
-    [...GetPart<Params<F, [A0]>, 1>],
-    TypeLambda<
-      [...GetPart<Params<F, [A0]>, 2>],
-      TypeLambda<[...GetPart<Params<F, [A0]>, 3>], RetType<F, [A0]>>
-    >
-  > {
+  readonly signature: (
+    ...args: [...GetPart<Params<F, [A0]>, 1>]
+  ) => TypeLambda<
+    [...GetPart<Params<F, [A0]>, 2>],
+    TypeLambda<[...GetPart<Params<F, [A0]>, 3>], RetType<F, [A0]>>
+  >;
   readonly return: __Curry4Generic<F, A0, RawArg0<this>>;
 }
 interface __Curry4Generic<
   F extends TypeLambdaG & TypeLambda4<never, never, never, never, unknown>,
   A0,
   A1,
->
+> extends TypeLambda {
   // Use `GetPart` to preserve tuple labels
-  extends TypeLambda<
-    [...GetPart<Params<F, [A0, A1]>, 2>],
-    TypeLambda<[...GetPart<Params<F, [A0, A1]>, 3>], RetType<F, [A0, A1]>>
-  > {
+  readonly signature: (
+    ...args: [...GetPart<Params<F, [A0, A1]>, 2>]
+  ) => TypeLambda<[...GetPart<Params<F, [A0, A1]>, 3>], RetType<F, [A0, A1]>>;
   readonly return: ___Curry4Generic<F, A0, A1, RawArg0<this>>;
 }
 interface ___Curry4Generic<
@@ -2131,9 +2154,11 @@ interface ___Curry4Generic<
   A0,
   A1,
   A2,
->
+> extends TypeLambda {
   // Use `GetPart` to preserve tuple labels
-  extends TypeLambda<[...GetPart<Params<F, [A0, A1, A2]>, 3>], RetType<F, [A0, A1, A2]>> {
+  readonly signature: (
+    ...args: [...GetPart<Params<F, [A0, A1, A2]>, 3>]
+  ) => RetType<F, [A0, A1, A2]>;
   readonly return: Call4W<F, A0, A1, A2, RawArg0<this>>;
 }
 
@@ -2259,7 +2284,8 @@ type _RebuildFullArgsFromPartial<
 export interface PartialNormal<
   F extends TypeLambda<never, unknown>,
   ProvidedArgs,
-> extends TypeLambda<_OmitProvidedArgsInParams<Params<F>, ProvidedArgs>, RetType<F>> {
+> extends TypeLambda {
+  readonly signature: (...args: _OmitProvidedArgsInParams<Params<F>, ProvidedArgs>) => RetType<F>;
   readonly return: ApplyW<F, _RebuildFullArgsFromPartial<RawArgs<this>, ProvidedArgs>>;
 }
 export interface PartialGeneric<F extends TypeLambdaG, ProvidedArgs> extends TypeLambdaG {
@@ -2350,7 +2376,8 @@ export type ComposeW<G, F> =
 export interface ComposeNormal<
   G extends TypeLambda1<RetType<F>, unknown>,
   F extends TypeLambda1<never, unknown>,
-> extends TypeLambda<Params<F, { r: Param0<G> }>, RetType<G, [RetType<F>]>> {
+> extends TypeLambda {
+  readonly signature: (...args: Params<F, { r: Param0<G> }>) => RetType<G, [RetType<F>]>;
   readonly return: Call1W<G, Call1W<F, RawArg0<this>>>;
 }
 /**
