@@ -1973,12 +1973,12 @@ type Curry2<F extends TypeLambda2<never, never, unknown>> =
 export interface Curry2Normal<F extends TypeLambda2<never, never, unknown>> extends TypeLambda {
   // Use `GetPart` to preserve tuple labels
   readonly signature: (
-    ...args: [...HeadPart<Params<F>>]
-  ) => TypeLambda<[...GetPart<Params<F>, 1>], RetType<F>>;
+    ...args: HeadPart<Params<F>>
+  ) => TypeLambda<GetPart<Params<F>, 1>, RetType<F>>;
   readonly return: _Curry2Normal<F, RawArg0<this>>;
 }
 interface _Curry2Normal<F extends TypeLambda2<never, never, unknown>, A0> extends TypeLambda {
-  readonly signature: (...args: [...GetPart<Params<F>, 1>]) => RetType<F>;
+  readonly signature: (...args: GetPart<Params<F>, 1>) => RetType<F>;
   readonly return: Call2W<F, A0, RawArg0<this>>;
 }
 export interface Curry2Generic<
@@ -1987,9 +1987,7 @@ export interface Curry2Generic<
   readonly ["~hkt"]: F["~hkt"];
   readonly signature: (F & PickTypeArgs<this>)["signature"] extends infer S ?
     // Use `GetPart` to preserve tuple labels
-    (
-      ...args: [...HeadPart<ParametersW<S>>]
-    ) => TypeLambda<[...GetPart<ParametersW<S>, 1>], ReturnTypeW<S>>
+    (...args: HeadPart<ParametersW<S>>) => TypeLambda<GetPart<ParametersW<S>, 1>, ReturnTypeW<S>>
   : never;
   readonly return: _Curry2Generic<F, RawArg0<this>>;
 }
@@ -1998,7 +1996,7 @@ interface _Curry2Generic<
   A0,
 > extends TypeLambda {
   // Use `GetPart` to preserve tuple labels
-  readonly signature: (...args: [...GetPart<Params<F, [A0]>, 1>]) => RetType<F, [A0]>;
+  readonly signature: (...args: GetPart<Params<F, [A0]>, 1>) => RetType<F, [A0]>;
   readonly return: Call2W<F, A0, RawArg0<this>>;
 }
 /* Curry `TypeLambda3` */
@@ -2009,8 +2007,8 @@ export interface Curry3Normal<
 > extends TypeLambda {
   // Use `HeadPart` to preserve tuple labels
   readonly signature: (
-    ...args: [...HeadPart<Params<F>>]
-  ) => TypeLambda<[...GetPart<Params<F>, 1>], TypeLambda<[...GetPart<Params<F>, 2>], RetType<F>>>;
+    ...args: HeadPart<Params<F>>
+  ) => TypeLambda<GetPart<Params<F>, 1>, TypeLambda<GetPart<Params<F>, 2>, RetType<F>>>;
   readonly return: _Curry3Normal<F, RawArg0<this>>;
 }
 interface _Curry3Normal<
@@ -2018,8 +2016,8 @@ interface _Curry3Normal<
   A0,
 > extends TypeLambda {
   readonly signature: (
-    ...args: [...GetPart<Params<F>, 1>]
-  ) => TypeLambda<[...GetPart<Params<F>, 2>], RetType<F>>;
+    ...args: GetPart<Params<F>, 1>
+  ) => TypeLambda<GetPart<Params<F>, 2>, RetType<F>>;
   readonly return: __Curry3Normal<F, A0, RawArg0<this>>;
 }
 interface __Curry3Normal<
@@ -2027,7 +2025,7 @@ interface __Curry3Normal<
   A0,
   A1,
 > extends TypeLambda {
-  readonly signature: (...args: [...GetPart<Params<F>, 2>]) => RetType<F>;
+  readonly signature: (...args: GetPart<Params<F>, 2>) => RetType<F>;
   readonly return: Call3W<F, A0, A1, RawArg0<this>>;
 }
 export interface Curry3Generic<
@@ -2037,10 +2035,10 @@ export interface Curry3Generic<
   readonly signature: (F & PickTypeArgs<this>)["signature"] extends infer S ?
     // Use `GetPart` to preserve tuple labels
     (
-      ...args: [...HeadPart<ParametersW<S>>]
+      ...args: HeadPart<ParametersW<S>>
     ) => TypeLambda<
-      [...GetPart<ParametersW<S>, 1>],
-      TypeLambda<[...GetPart<ParametersW<S>, 2>], ReturnTypeW<S>>
+      GetPart<ParametersW<S>, 1>,
+      TypeLambda<GetPart<ParametersW<S>, 2>, ReturnTypeW<S>>
     >
   : never;
   readonly return: _Curry3Generic<F, RawArg0<this>>;
@@ -2051,8 +2049,8 @@ interface _Curry3Generic<
 > extends TypeLambda {
   // Use `GetPart` to preserve tuple labels
   readonly signature: (
-    ...args: [...GetPart<Params<F, [A0]>, 1>]
-  ) => TypeLambda<[...GetPart<Params<F, [A0]>, 2>], RetType<F, [A0]>>;
+    ...args: GetPart<Params<F, [A0]>, 1>
+  ) => TypeLambda<GetPart<Params<F, [A0]>, 2>, RetType<F, [A0]>>;
   readonly return: __Curry3Generic<F, A0, RawArg0<this>>;
 }
 interface __Curry3Generic<
@@ -2061,7 +2059,7 @@ interface __Curry3Generic<
   A1,
 > extends TypeLambda {
   // Use `GetPart` to preserve tuple labels
-  readonly signature: (...args: [...GetPart<Params<F, [A0, A1]>, 2>]) => RetType<F, [A0, A1]>;
+  readonly signature: (...args: GetPart<Params<F, [A0, A1]>, 2>) => RetType<F, [A0, A1]>;
   readonly return: Call3W<F, A0, A1, RawArg0<this>>;
 }
 /* Curry `TypeLambda4` */
@@ -2072,10 +2070,10 @@ export interface Curry4Normal<
 > extends TypeLambda {
   // Use `HeadPart` to preserve tuple labels
   readonly signature: (
-    ...args: [...HeadPart<Params<F>>]
+    ...args: HeadPart<Params<F>>
   ) => TypeLambda<
-    [...GetPart<Params<F>, 1>],
-    TypeLambda<[...GetPart<Params<F>, 2>], TypeLambda<[...GetPart<Params<F>, 3>], RetType<F>>>
+    GetPart<Params<F>, 1>,
+    TypeLambda<GetPart<Params<F>, 2>, TypeLambda<GetPart<Params<F>, 3>, RetType<F>>>
   >;
   readonly return: _Curry4Normal<F, RawArg0<this>>;
 }
@@ -2084,8 +2082,8 @@ interface _Curry4Normal<
   A0,
 > extends TypeLambda {
   readonly signature: (
-    ...args: [...GetPart<Params<F>, 1>]
-  ) => TypeLambda<[...GetPart<Params<F>, 2>], TypeLambda<[...GetPart<Params<F>, 3>], RetType<F>>>;
+    ...args: GetPart<Params<F>, 1>
+  ) => TypeLambda<GetPart<Params<F>, 2>, TypeLambda<GetPart<Params<F>, 3>, RetType<F>>>;
   readonly return: __Curry4Normal<F, A0, RawArg0<this>>;
 }
 interface __Curry4Normal<
@@ -2094,8 +2092,8 @@ interface __Curry4Normal<
   A1,
 > extends TypeLambda {
   readonly signature: (
-    ...args: [...GetPart<Params<F>, 2>]
-  ) => TypeLambda<[...GetPart<Params<F>, 3>], RetType<F>>;
+    ...args: GetPart<Params<F>, 2>
+  ) => TypeLambda<GetPart<Params<F>, 3>, RetType<F>>;
   readonly return: ___Curry4Normal<F, A0, A1, RawArg0<this>>;
 }
 interface ___Curry4Normal<
@@ -2104,7 +2102,7 @@ interface ___Curry4Normal<
   A1,
   A2,
 > extends TypeLambda {
-  readonly signature: (...args: [...GetPart<Params<F>, 3>]) => RetType<F>;
+  readonly signature: (...args: GetPart<Params<F>, 3>) => RetType<F>;
   readonly return: Call4W<F, A0, A1, A2, RawArg0<this>>;
 }
 export interface Curry4Generic<
@@ -2114,13 +2112,10 @@ export interface Curry4Generic<
   readonly signature: (F & PickTypeArgs<this>)["signature"] extends infer S ?
     // Use `GetPart` to preserve tuple labels
     (
-      ...args: [...HeadPart<ParametersW<S>>]
+      ...args: HeadPart<ParametersW<S>>
     ) => TypeLambda<
-      [...GetPart<ParametersW<S>, 1>],
-      TypeLambda<
-        [...GetPart<ParametersW<S>, 2>],
-        TypeLambda<[...GetPart<ParametersW<S>, 3>], ReturnTypeW<S>>
-      >
+      GetPart<ParametersW<S>, 1>,
+      TypeLambda<GetPart<ParametersW<S>, 2>, TypeLambda<GetPart<ParametersW<S>, 3>, ReturnTypeW<S>>>
     >
   : never;
   readonly return: _Curry4Generic<F, RawArg0<this>>;
@@ -2131,10 +2126,10 @@ interface _Curry4Generic<
 > extends TypeLambda {
   // Use `GetPart` to preserve tuple labels
   readonly signature: (
-    ...args: [...GetPart<Params<F, [A0]>, 1>]
+    ...args: GetPart<Params<F, [A0]>, 1>
   ) => TypeLambda<
-    [...GetPart<Params<F, [A0]>, 2>],
-    TypeLambda<[...GetPart<Params<F, [A0]>, 3>], RetType<F, [A0]>>
+    GetPart<Params<F, [A0]>, 2>,
+    TypeLambda<GetPart<Params<F, [A0]>, 3>, RetType<F, [A0]>>
   >;
   readonly return: __Curry4Generic<F, A0, RawArg0<this>>;
 }
@@ -2145,8 +2140,8 @@ interface __Curry4Generic<
 > extends TypeLambda {
   // Use `GetPart` to preserve tuple labels
   readonly signature: (
-    ...args: [...GetPart<Params<F, [A0, A1]>, 2>]
-  ) => TypeLambda<[...GetPart<Params<F, [A0, A1]>, 3>], RetType<F, [A0, A1]>>;
+    ...args: GetPart<Params<F, [A0, A1]>, 2>
+  ) => TypeLambda<GetPart<Params<F, [A0, A1]>, 3>, RetType<F, [A0, A1]>>;
   readonly return: ___Curry4Generic<F, A0, A1, RawArg0<this>>;
 }
 interface ___Curry4Generic<
@@ -2156,9 +2151,7 @@ interface ___Curry4Generic<
   A2,
 > extends TypeLambda {
   // Use `GetPart` to preserve tuple labels
-  readonly signature: (
-    ...args: [...GetPart<Params<F, [A0, A1, A2]>, 3>]
-  ) => RetType<F, [A0, A1, A2]>;
+  readonly signature: (...args: GetPart<Params<F, [A0, A1, A2]>, 3>) => RetType<F, [A0, A1, A2]>;
   readonly return: Call4W<F, A0, A1, A2, RawArg0<this>>;
 }
 
